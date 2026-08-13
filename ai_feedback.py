@@ -11,8 +11,8 @@ class IAChallengeFeedback(BaseModel):
     logic_comprehension_score: float = Field(ge=0, le=2)
     limitation_identification_score: float = Field(ge=0, le=2)
     improvement_proposal_score: float = Field(ge=0, le=2)
-    justification_score: float = Field(ge=0, le=2)
-    clarity_score: float = Field(ge=0, le=2)
+    justification_score: float = Field(ge=0, le=2, description="Compreensão da relação entre sistema baseado em regras e aprendizado a partir de dados")
+    clarity_score: float = Field(ge=0, le=2, description="Clareza do raciocínio e qualidade da justificativa")
 
     strengths: List[str]
     areas_to_review: List[str]
@@ -61,8 +61,8 @@ RUBRICA — 10 PONTOS
 1. Compreensão da lógica do algoritmo: 0 a 2
 2. Identificação de limitações: 0 a 2
 3. Proposta de melhoria: 0 a 2
-4. Justificativa da proposta: 0 a 2
-5. Clareza e raciocínio: 0 a 2
+4. Compreensão da relação com IA (regras definidas vs. padrões aprendidos com dados): 0 a 2
+5. Clareza e justificativa: 0 a 2
 
 A nota total será calculada pelo sistema somando os cinco critérios.
 
@@ -77,8 +77,8 @@ TOM DO FEEDBACK
 
 
 CHALLENGE_TEXT = """
-Uma empresa desenvolveu o seguinte sistema para decidir se um cliente pode
-receber uma oferta:
+Uma empresa desenvolveu o seguinte sistema para determinar qual oferta será
+apresentada a um cliente:
 
 idade = int(input("Idade: "))
 renda = float(input("Renda mensal: "))
@@ -95,11 +95,16 @@ else:
 
 print(oferta)
 
+Esse programa é um exemplo simples de sistema baseado em conhecimento, pois
+utiliza regras estabelecidas previamente para tomar uma decisão.
+
 Analise criticamente o algoritmo. Na sua resposta:
-1. explique como o programa toma sua decisão;
-2. apresente pelo menos um possível problema ou limitação dessa lógica;
-3. proponha uma alteração no código ou nas regras que possa melhorar o sistema;
-4. explique por que sua proposta seria melhor.
+1. explique como o sistema toma sua decisão;
+2. identifique pelo menos uma limitação das regras utilizadas;
+3. proponha uma melhoria no algoritmo ou nas regras;
+4. explique por que sua proposta poderia produzir decisões melhores;
+5. explique brevemente uma diferença entre esse sistema baseado em regras e um
+   sistema que aprendesse padrões utilizando dados históricos.
 """
 
 
@@ -119,6 +124,9 @@ Pontos que PODEM aparecer em boas respostas, sem serem obrigatórios:
   o que pode ou não refletir a prioridade real do negócio.
 - Uma melhoria válida deve ser coerente com a limitação identificada e deve ser
   justificada. Não existe uma única resposta correta para essa parte.
+- O estudante deve distinguir regras explícitas, definidas pelo desenvolvedor, de
+  padrões aprendidos a partir de dados em abordagens de Machine Learning. Não exija
+  uma definição formal de aprendizado de máquina nesta primeira atividade.
 
 Use estes pontos para verificar coerência. Não exija que o estudante cite todos.
 """

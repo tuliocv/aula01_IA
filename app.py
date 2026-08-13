@@ -45,7 +45,8 @@ BADGES = [
     (2, "🌱 Primeiros passos em Python"),
     (4, "⚙️ Operadores dominados"),
     (6, "🧠 Lógica em construção"),
-    (9, "🚀 Mestre das decisões"),
+    (10, "🚀 Raciocínio em IA aplicado"),
+    (14, "🏆 Missão IA01 concluída"),
 ]
 
 st.markdown(
@@ -83,7 +84,7 @@ def hero():
         '<div class="hero">'
         '<div class="kicker">Inteligência Artificial • Atividade IA01</div>'
         '<div class="title">🤖 Python e Lógica para Inteligência Artificial</div>'
-        '<div class="subtitle">9 questões objetivas + 1 desafio crítico com feedback formativo por IA</div>'
+        '<div class="subtitle">14 questões objetivas + 1 desafio crítico com feedback formativo por IA</div>'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -238,6 +239,15 @@ def sidebar_game(questions, responses, challenge_feedback=None):
         st.rerun()
 
 
+def render_question_prompt(prompt):
+    """Renderiza Markdown puro e remove artefatos legados de serialização."""
+    text = str(prompt or "")
+    for artifact in (",[object Object],", "[object Object]", ",[object Object]"):
+        text = text.replace(artifact, "")
+    # Prompts da IA01 v2 são armazenados em Markdown puro, inclusive blocos ```python```.
+    st.markdown(text, unsafe_allow_html=False)
+
+
 def feedback_box(question, response):
     full_question = next(
         (q for q in get_questions(include_answers=True) if q["id"] == question["id"]),
@@ -260,12 +270,29 @@ def feedback_box(question, response):
 
 
 def contextual_banner(question):
-    if question["level"] == "Muito difícil":
+    position = int(question.get("position", 0))
+
+    if 7 <= position <= 9:
+        with st.container(border=True):
+            st.markdown("**🧠 IA SIMBÓLICA • SISTEMAS BASEADOS EM REGRAS**")
+            st.caption(
+                "Observe como regras, operadores booleanos e a ordem das condições "
+                "formam um pequeno mecanismo de decisão. Essas regras foram definidas "
+                "pelo programador: o sistema não as aprendeu a partir de dados."
+            )
+    elif 10 <= position <= 14:
+        with st.container(border=True):
+            st.markdown("**🤖 IA APLICADA • PREVISÕES, CONFIANÇA E REVISÃO HUMANA**")
+            st.caption(
+                "Use condicionais, repetição e lógica booleana para interpretar saídas "
+                "de sistemas de IA, contar previsões e decidir quando uma resposta "
+                "automatizada deve ser encaminhada para revisão humana."
+            )
+    elif question["level"] == "Muito difícil":
         with st.container(border=True):
             st.markdown("**🚀 RACIOCÍNIO AVANÇADO**")
             st.caption(
-                "Nesta etapa, observe não apenas a sintaxe: analise a ordem das regras, "
-                "as condições e o comportamento global do algoritmo."
+                "Analise a ordem das regras, as condições e o comportamento global do algoritmo."
             )
 
 
@@ -295,7 +322,7 @@ def question_screen(attempt_id, questions, responses):
 
     with st.container(border=True):
         st.caption(f"QUESTÃO {int(question['position']):02d} DE {total}")
-        st.markdown(question["prompt"], unsafe_allow_html=True)
+        render_question_prompt(question["prompt"])
 
     if current_response:
         feedback_box(question, current_response)
@@ -340,7 +367,7 @@ def show_ia_feedback(feedback):
         f"{float(feedback['logic_comprehension_score']) + float(feedback['limitation_identification_score']):.1f}/4",
     )
     c3.metric(
-        "Proposta + justificativa + clareza",
+        "Proposta + relação com IA + clareza",
         f"{float(feedback['improvement_proposal_score']) + float(feedback['justification_score']) + float(feedback['clarity_score']):.1f}/6",
     )
 
@@ -349,8 +376,8 @@ def show_ia_feedback(feedback):
             {"Critério": "Compreensão da lógica", "Nota": float(feedback["logic_comprehension_score"]), "Máximo": 2},
             {"Critério": "Identificação de limitações", "Nota": float(feedback["limitation_identification_score"]), "Máximo": 2},
             {"Critério": "Proposta de melhoria", "Nota": float(feedback["improvement_proposal_score"]), "Máximo": 2},
-            {"Critério": "Justificativa", "Nota": float(feedback["justification_score"]), "Máximo": 2},
-            {"Critério": "Clareza e raciocínio", "Nota": float(feedback["clarity_score"]), "Máximo": 2},
+            {"Critério": "Compreensão da relação com IA", "Nota": float(feedback["justification_score"]), "Máximo": 2},
+            {"Critério": "Clareza e justificativa", "Nota": float(feedback["clarity_score"]), "Máximo": 2},
         ])
         st.dataframe(rubric, use_container_width=True, hide_index=True)
 
@@ -380,7 +407,7 @@ def challenge_prompt():
         """
 ### Situação-problema
 
-Uma empresa desenvolveu o seguinte sistema para decidir se um cliente pode receber uma oferta:
+Uma empresa desenvolveu o seguinte sistema para determinar qual oferta será apresentada a um cliente:
 
 ```python
 idade = int(input("Idade: "))
@@ -399,12 +426,15 @@ else:
 print(oferta)
 ```
 
+Esse programa pode ser considerado um exemplo simples de **sistema baseado em conhecimento**, pois utiliza regras estabelecidas previamente para tomar uma decisão.
+
 **Analise criticamente o algoritmo.** Na sua resposta:
 
-1. explique como o programa toma sua decisão;
-2. apresente pelo menos **um possível problema ou limitação** dessa lógica;
-3. proponha uma alteração no código ou nas regras que possa melhorar o sistema;
-4. explique por que sua proposta seria melhor.
+1. explique como o sistema toma a decisão;
+2. identifique pelo menos **uma limitação** das regras utilizadas;
+3. proponha uma melhoria no algoritmo ou nas regras;
+4. explique por que sua proposta poderia produzir decisões melhores;
+5. explique brevemente uma diferença entre esse sistema baseado em regras e um sistema que **aprendesse padrões utilizando dados históricos**.
 """
     )
 
@@ -412,7 +442,7 @@ print(oferta)
 def challenge_screen(attempt_id):
     hero()
     with st.container(border=True):
-        st.caption("QUESTÃO 10 — DESAFIO")
+        st.caption("QUESTÃO 15 — DESAFIO")
         st.subheader("🤖 Desafio de análise crítica")
         st.caption(
             "Aqui não existe apenas uma resposta possível. A IA avaliará a coerência do seu raciocínio e devolverá feedback formativo."
@@ -589,7 +619,7 @@ def student_results(attempt_id, responses):
             st.markdown(
                 f"**{icon} Questão {int(question['position']):02d} — {question['level']}**"
             )
-            st.markdown(question["prompt"], unsafe_allow_html=True)
+            render_question_prompt(question["prompt"])
             st.write("**Sua resposta:** " + (response["answer"] if response else "—"))
             st.write("**Resposta correta:** " + question["correct_answer"])
             st.caption(question["explanation"])
@@ -818,7 +848,7 @@ def reopen_panel(summary, qdf, rdf):
         key="ia01_confirm_reopen_all",
     )
     if st.button(
-        "🔓 Reabrir todas as 9 questões objetivas",
+        "🔓 Reabrir todas as 14 questões objetivas",
         type="primary",
         use_container_width=True,
         disabled=not confirm or answered_count == 0,
